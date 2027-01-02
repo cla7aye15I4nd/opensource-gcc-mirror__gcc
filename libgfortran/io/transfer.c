@@ -1167,7 +1167,7 @@ unformatted_read (st_parameter_dt *dtp, bt type,
       /* Handle wide characters.  */
       if (type == BT_CHARACTER)
   	{
-  	  nelems *= size;
+	  nelems *= size / kind;
   	  size = kind;
   	}
 
