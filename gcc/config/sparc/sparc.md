@@ -80,6 +80,7 @@
   UNSPEC_CMASK8
   UNSPEC_CMASK16
   UNSPEC_CMASK32
+  UNSPEC_FPCMP
   UNSPEC_FCHKSM16
   UNSPEC_PDISTN
   UNSPEC_FHADD
@@ -8970,10 +8971,13 @@
 (define_code_iterator fpcmpucond [leu gtu])
 (define_code_attr signed_code [(leu "le") (gtu "gt")])
 
+;; These set one bit per element, not 0 or 1.
 (define_insn "fpcmp<fpcmpcond:code><FPCMP:vbits><P:mode>_vis"
   [(set (match_operand:P 0 "register_operand" "=r")
-	(fpcmpcond:P (match_operand:FPCMP 1 "register_operand" "e")
-		     (match_operand:FPCMP 2 "register_operand" "e")))]
+	(unspec:P
+	 [(fpcmpcond:P (match_operand:FPCMP 1 "register_operand" "e")
+		       (match_operand:FPCMP 2 "register_operand" "e"))]
+	 UNSPEC_FPCMP))]
   "TARGET_VIS
    && (<FPCMP:MODE>mode != V8QImode
        || (TARGET_VIS3B && (<fpcmpcond:CODE> == EQ || <fpcmpcond:CODE> == NE))
@@ -8983,9 +8987,11 @@
 
 (define_expand "vec_cmp<FPCMP:mode><P:mode>"
   [(set (match_operand:P 0 "register_operand" "")
-        (match_operator:P 1 "vec_cmp_operator"
-          [(match_operand:FPCMP 2 "register_operand" "")
-           (match_operand:FPCMP 3 "register_operand" "")]))]
+	(unspec:P
+	 [(match_operator:P 1 "vec_cmp_operator"
+	    [(match_operand:FPCMP 2 "register_operand" "")
+	     (match_operand:FPCMP 3 "register_operand" "")])]
+	 UNSPEC_FPCMP))]
   "TARGET_VIS3B"
 {
   enum rtx_code code = GET_CODE (operands[1]);
@@ -8999,17 +9005,21 @@
 
 (define_insn "fpcmpu<fpcmpucond:signed_code><FPCMP:vbits><P:mode>_vis"
   [(set (match_operand:P 0 "register_operand" "=r")
-	(fpcmpucond:P (match_operand:FPCMP 1 "register_operand" "e")
-		      (match_operand:FPCMP 2 "register_operand" "e")))]
+	(unspec:P
+	 [(fpcmpucond:P (match_operand:FPCMP 1 "register_operand" "e")
+			(match_operand:FPCMP 2 "register_operand" "e"))]
+	 UNSPEC_FPCMP))]
   "TARGET_VIS3B && (<FPCMP:MODE>mode == V8QImode || TARGET_VIS4)"
   "fpcmpu<fpcmpucond:signed_code><FPCMP:vbits>\t%1, %2, %0"
   [(set_attr "type" "viscmp")])
 
 (define_expand "vec_cmpu<FPCMP:mode><P:mode>"
   [(set (match_operand:P 0 "register_operand" "")
-        (match_operator:P 1 "vec_cmpu_operator"
-          [(match_operand:FPCMP 2 "register_operand" "")
-           (match_operand:FPCMP 3 "register_operand" "")]))]
+	(unspec:P
+	 [(match_operator:P 1 "vec_cmpu_operator"
+	    [(match_operand:FPCMP 2 "register_operand" "")
+	     (match_operand:FPCMP 3 "register_operand" "")])]
+	 UNSPEC_FPCMP))]
   "TARGET_VIS3B"
 {
   enum rtx_code code = GET_CODE (operands[1]);
